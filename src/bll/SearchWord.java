@@ -11,39 +11,42 @@ import dto.Pages;
 import pl.EditorPO;
 
 public class SearchWord {
+	private static final Logger LOGGER = LogManager.getLogger(EditorPO.class);
+
 	public static List<String> searchKeyword(String keyword, List<Documents> docs) {
-		final Logger LOGGER = LogManager.getLogger(EditorPO.class);
-		// TODO Auto-generated method stub
-		List<String> getFiles = new ArrayList<>();
-		if (keyword.length() < 3) {
-			throw new IllegalArgumentException("Could not Search, Please Enter at least 3 letter to search");
+		List<String> results = new ArrayList<>();
+
+		if (keyword == null || keyword.trim().length() < 3) {
+			throw new IllegalArgumentException("Search term must be at least 3 characters.");
 		}
+
+		String searchLower = keyword.toLowerCase();
 
 		for (Documents doc : docs) {
 			for (Pages page : doc.getPages()) {
 				String pageContent = page.getPageContent();
-				if (pageContent.contains(keyword)) {
+				if (pageContent == null)
+					continue;
 
-					String[] words = pageContent.split("\\s+");
+				String contentLower = pageContent.toLowerCase();
+				int index = contentLower.indexOf(searchLower);
 
-					for (int i = 0; i < words.length; i++) {
-						if (words[i].equalsIgnoreCase(keyword)) {
+				while (index != -1) {
+					// Get context around the match
+					int start = Math.max(0, index - 20);
+					int end = Math.min(pageContent.length(), index + keyword.length() + 20);
 
-							String prefixWord;
-							if (i > 0) {
-								prefixWord = words[i - 1];
-							} else {
-								prefixWord = "";
-							}
-							getFiles.add(doc.getName() + " - " + prefixWord + " " + keyword + "...");
-							break;
-						}
-					}
-					break;
+					String context = pageContent.substring(start, end).replace('\n', ' ').trim();
+					results.add(String.format("%s (Page %d): ...%s...",
+							doc.getName(), page.getPageNumber(), context));
+
+					LOGGER.info("Match found in {}: Page {}", doc.getName(), page.getPageNumber());
+
+					// Find next occurrence
+					index = contentLower.indexOf(searchLower, index + 1);
 				}
 			}
 		}
-		return getFiles;
+		return results;
 	}
-
 }

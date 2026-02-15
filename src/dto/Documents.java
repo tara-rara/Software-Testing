@@ -5,15 +5,18 @@ import java.util.List;
 public class Documents {
 	private int id;
 	private String name;
-	private String hash;
+	private String originalHash;
+	private String sessionHash;
 	private String lastModified;
 	private String dateCreated;
 	private List<Pages> pages;
 
-	public Documents(int id, String name, String hash, String lastModified, String dateCreated, List<Pages> pages) {
+	public Documents(int id, String name, String originalHash, String sessionHash, String lastModified,
+			String dateCreated, List<Pages> pages) {
 		this.id = id;
 		this.name = name;
-		this.hash = hash;
+		this.originalHash = originalHash;
+		this.sessionHash = sessionHash;
 		this.lastModified = lastModified;
 		this.dateCreated = dateCreated;
 		this.pages = pages;
@@ -27,8 +30,12 @@ public class Documents {
 		return name;
 	}
 
-	public String getHash() {
-		return hash;
+	public String getOriginalHash() {
+		return originalHash;
+	}
+
+	public String getSessionHash() {
+		return sessionHash;
 	}
 
 	public String getLastModified() {
@@ -51,8 +58,12 @@ public class Documents {
 		this.name = name;
 	}
 
-	public void setHash(String hash) {
-		this.hash = hash;
+	public void setOriginalHash(String originalHash) {
+		this.originalHash = originalHash;
+	}
+
+	public void setSessionHash(String sessionHash) {
+		this.sessionHash = sessionHash;
 	}
 
 	public void setLastModified(String lastModified) {

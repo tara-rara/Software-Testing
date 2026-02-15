@@ -59,24 +59,33 @@ public class EditorBO implements IEditorBO {
 
 	@Override
 	public boolean importTextFiles(File file, String fileName) {
+		if (file == null || !file.exists()) {
+			LOGGER.error("Import failed: File is null or does not exist.");
+			return false;
+		}
+
 		StringBuilder fileContent = new StringBuilder();
 		String fileExtension = getFileExtension(fileName);
-		BufferedReader reader;
-		try {
-			reader = new BufferedReader(new FileReader(file));
-			String line;
 
+		// Define supported extensions
+		boolean isSupported = fileExtension.equalsIgnoreCase("txt")
+				|| fileExtension.equalsIgnoreCase("md")
+				|| fileExtension.equalsIgnoreCase("markdown");
+
+		if (!isSupported) {
+			LOGGER.warn("Import warning: File extension '{}' may not be fully supported.", fileExtension);
+		}
+
+		try (BufferedReader reader = new BufferedReader(new FileReader(file))) {
+			String line;
 			while ((line = reader.readLine()) != null) {
 				fileContent.append(line).append("\n");
 			}
-			reader.close();
 
-			if (fileExtension.equalsIgnoreCase("txt") || fileExtension.equalsIgnoreCase("md5")) {
-				return db.createFileInDB(fileName, fileContent.toString());
-			}
+			return db.createFileInDB(fileName, fileContent.toString());
 		} catch (Exception e) {
+			LOGGER.error("Error during file import for {}: {}", fileName, e.getMessage());
 			e.printStackTrace();
-			LOGGER.error(e.getMessage());
 		}
 		return false;
 	}
@@ -110,7 +119,6 @@ public class EditorBO implements IEditorBO {
 
 	@Override
 	public List<String> searchKeyword(String keyword) {
-
 		return SearchWord.searchKeyword(keyword, getAllFiles());
 	}
 

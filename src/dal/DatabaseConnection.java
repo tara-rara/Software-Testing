@@ -10,7 +10,6 @@ import org.apache.logging.log4j.Logger;
 
 import pl.EditorPO;
 
-import java.io.FileInputStream;
 import java.io.IOException;
 
 public class DatabaseConnection {
@@ -22,17 +21,20 @@ public class DatabaseConnection {
     final Logger LOGGER = LogManager.getLogger(EditorPO.class);
 
     private DatabaseConnection() {
-        try {
-            FileInputStream propertiesInput = new FileInputStream("config.properties");
-            Properties properties = new Properties();
-            properties.load(propertiesInput);
+        Properties properties = new Properties();
+        try (java.io.InputStream input = getClass().getClassLoader().getResourceAsStream("config.properties")) {
+            if (input == null) {
+                LOGGER.error("Sorry, unable to find config.properties");
+                return;
+            }
+            properties.load(input);
             url = properties.getProperty("db.url");
             username = properties.getProperty("db.username");
             password = properties.getProperty("db.password");
             connection = DriverManager.getConnection(url, username, password);
         } catch (IOException | SQLException e) {
             e.printStackTrace();
-            LOGGER.error(e.getMessage());
+            LOGGER.error("Database connection failed: " + e.getMessage());
         }
     }
 
